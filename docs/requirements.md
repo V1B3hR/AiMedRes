@@ -13,7 +13,7 @@ Sources used:
 
 - OS: Linux, macOS, Windows
 - CPU: x86_64 (ARM64 should work for most Python wheels; some imaging extras may vary)
-- GPU (optional): NVIDIA GPU with recent CUDA/cuDNN for acceleration of Sentence-Transformers; not required
+- GPU (optional): NVIDIA GPU with a CUDA-compatible PyTorch/CuPy installation for optional acceleration; not required. See [CUDA 13.4 coherent-memory compatibility](CUDA_13_4_COHERENT_MEMORY.md) before upgrading Linux GH200, GB200, GB300, or Vera Rubin nodes to driver r615 or later.
 
 ## 2) Python Version
 
