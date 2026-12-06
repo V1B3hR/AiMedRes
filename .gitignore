@@ -54,6 +54,12 @@ secure_medical_workspace/
 privacy_audit.db
 *.encrypted
 *.db
+*.sqlite
+*.sqlite3
+
+# External MCP / local tooling state
+nethical_mcp_data/
+policy_history/
 
 # Test coverage and pytest
 .coverage
@@ -99,6 +105,7 @@ als_outputs/
 alzheimer_outputs/
 alzheimer_outputs_enhanced/
 diabetes_outputs/
+parkinsons_outputs/
 
 # Demo outputs and intermediate results
 demo_outputs/

@@ -1,0 +1,62 @@
+# Frozen Protocol Configuration: UCI Parkinson's Telemonitoring (Stage A/B/E)
+#
+# Research and learning use ONLY. Not PPMI validation, clinical evidence, or a
+# basis for clinical deployment.
+#
+# Protocol frozen strictly from Stage A descriptive temporal coverage prior to
+# any model fitting or hyperparameter evaluation.
+version: 1
+
+study:
+  name: uci-parkinsons-telemonitoring-stage-b
+  intended_use: >-
+    Research and methodological learning exercise only; not clinical validation,
+    not PPMI validation, and not for clinical use.
+  research_question: >-
+    Can speech features collected in a prespecified early index period
+    (test_time in [-5, 30] days) predict a participant's later change in
+    motor_UPDRS over a fixed follow-up window (test_time in [150, 220] days)?
+
+dataset:
+  name: "Parkinson's Telemonitoring (UCI 189)"
+  local_path: data/real_world/parkinsons_telemonitoring.csv
+  source_url: https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring
+  doi: "10.24432/C5ZS3N"
+  license: "CC BY 4.0"
+  attribution: >-
+    Tsanas A, Little MA, McSharry PE, Ramig LO (2010),
+    'Accurate telemonitoring of Parkinson's disease progression by non-invasive
+    speech tests', IEEE Transactions on Biomedical Engineering, 57(4):884-893.
+  expected_sha256: f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39
+
+protocol:
+  index_window_min_days: -5.0
+  index_window_max_days: 30.0
+  followup_window_min_days: 150.0
+  followup_window_max_days: 220.0
+  min_followup_separation_days: 120.0
+  min_index_recordings: 1
+  min_followup_recordings: 1
+  outcome_definition: latest_followup_minus_earliest_index_motor_UPDRS
+  feature_aggregation: index_window_mean
+  excluded_predictors:
+    - subject#
+    - test_time
+    - motor_UPDRS
+    - total_UPDRS
+
+validation:
+  n_folds: 5
+  random_state: 42
+  n_bootstraps: 2000
+  alpha: 0.05
+  primary_metrics:
+    - mae
+    - rmse
+  secondary_metrics:
+    - r2
+
+output:
+  directory: results/uci_parkinsons_telemonitoring_stage_b
+  track_experiments: true
+  experiment_name: uci_parkinsons_telemonitoring_stage_b

@@ -159,8 +159,9 @@ print(f"Loaded {len(dataset.df)} ECGs across {len(set(dataset.groups))} patients
 * **Portal**: [https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring](https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring)
 * **Reference**: Tsanas et al., *IEEE Transactions on Biomedical Engineering*, 2010.
 * **Scale**: 5,875 vocal recordings across 42 patients monitored longitudinally for 6 months.
-* **Access Type**: Fully open access, no institutional DUA needed.
-* **Target Task**: Motor UPDRS progression prediction ($\Delta\text{motor\_UPDRS} \ge 3.0$ points above patient baseline) using 16 noninvasive acoustic vocal biomarkers.
+* **Access Type**: Fully open access (CC BY 4.0), no institutional DUA needed.
+* **Maintained Leakage-Safe Study (Stage B)**: Participant-level future-progression regression (`index [-5, 30]d -> follow-up [150, 220]d`, excluding UPDRS and `test_time` from predictors) via `python scripts/run_uci_parkinsons_study.py --stage stage_b` and `configs/parkinsons_uci_telemonitoring_stage_b.yml`.
+* **Legacy Loader Notice**: `ParkinsonsTelemonitoringDataset` below computes a contemporaneous same-visit `delta_motor_progression` milestone and retains `test_time`; it must not be used for future-progression claims.
 
 #### Schema & Clinical Features
 | Feature | Type | Units / Range | Description |
@@ -194,14 +195,16 @@ cv = get_leakage_safe_cv(dataset.groups, n_splits=5, y=dataset.target.values)
 
 The repository contains scripts and historical notes for open-access cohort work. They are **not** the maintained PPMI evidence path, and the historical run records do not provide the complete data hashes, environment, protocol, and independent rerun required for an external claim. Do not cite the values formerly listed here as verified clinical-cohort performance.
 
-#### One-Command Acquisition & Training
+#### One-Command Acquisition & Maintained Leakage-Safe UCI Study
 ```bash
-# 1. Download genuine patient cohorts to data/real_world/ (git-ignored)
+# 1. Download genuine public UCI cohorts to data/real_world/ (git-ignored)
 python scripts/download_real_world_datasets.py
 
-# 2. Run participant-isolated cross-validation with 95% bootstrap CIs
-python scripts/train_real_world_datasets.py
+# 2. Run the maintained, leakage-safe UCI Parkinson's Stages A–E (frozen YAML protocols)
+python scripts/run_uci_parkinsons_study.py --stage all
 ```
+
+*(The legacy script `scripts/train_real_world_datasets.py` is retained for historical comparison only and uses same-visit milestone labels with row-level bootstrapping.)*
 
 No empirical metric table is maintained in this catalog until a rerun has a frozen protocol, source/version/DUA record, dataset hash, environment, code commit, complete artefacts, and independent review.
 

@@ -1,0 +1,54 @@
+# Frozen Protocol Configuration: UCI 245 Daphnet Freezing of Gait (Stage D / E)
+#
+# Research and methodological learning use ONLY.
+# Separate wearable-sensor event-detection exercise (freeze vs no-freeze segments).
+# NOT a disease-progression model and NOT evidence of real-world clinical detection.
+version: 1
+
+study:
+  name: uci-daphnet-fog-stage-d
+  intended_use: >-
+    Research and methodological learning exercise only; wearable accelerometer
+    freezing-of-gait event detection, not progression modeling and not clinical validation.
+  research_question: >-
+    Can simple time- and frequency-domain acceleration features (including the
+    Bächlin/Moore Freeze Index) detect annotated freezing-of-gait windows in
+    unseen participants when splitting strictly by participant prior to windowing?
+
+dataset:
+  name: "Daphnet Freezing of Gait (UCI 245)"
+  local_path: data/real_world/daphnet_freezing_of_gait.zip
+  source_url: https://archive.ics.uci.edu/dataset/245/daphnet+freezing+of+gait
+  doi: "10.24432/C56K78"
+  license: "CC BY 4.0"
+  attribution: >-
+    Bächlin M, Plotnik M, Roggen D, Maidan I, Hausdorff JM, Giladi N, Tröster G (2010),
+    'Wearable Assistant for Parkinson's Disease Patients With the Freezing of Gait Symptom',
+    IEEE Transactions on Information Technology in Biomedicine, 14(2):436-446.
+  expected_sha256: 27c6173b3acee75a69284903756b9011a00766c1bbb743c37fc884c5dbc39399
+
+protocol:
+  sampling_rate_hz: 64.0
+  window_samples: 256
+  step_samples: 128
+  freeze_fraction_threshold: 0.5
+  locomotor_band_hz: [0.5, 3.0]
+  freeze_band_hz: [3.0, 8.0]
+  exclude_non_experiment_label: 0
+  split_before_windowing: true
+
+validation:
+  n_folds: 5
+  random_state: 42
+  n_bootstraps: 1000
+  alpha: 0.05
+  primary_metric: auprc
+  secondary_metrics:
+    - auroc
+    - brier
+    - f1_at_0_5
+
+output:
+  directory: results/uci_parkinsons_daphnet_stage_d
+  track_experiments: true
+  experiment_name: uci_parkinsons_daphnet_stage_d

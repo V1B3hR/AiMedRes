@@ -220,21 +220,27 @@ pip install -r requirements.txt
 
 See “Deployment” section below for healthcare deployment workflow.
 
+GPU operators upgrading coherent NVIDIA Linux nodes should complete the
+[CUDA 13.4 coherent-memory compatibility check](docs/CUDA_13_4_COHERENT_MEMORY.md)
+before moving workloads to driver r615 or later.
+
 ---
 
 ## 🤖 Supported research usage
 
-The maintained command path is the leakage-safe Parkinson's research runner:
+The active, maintained codebase is narrowed strictly to **leakage-safe Parkinson's digital-biomarker and reproducibility research**:
 
 ```bash
+# 1. Leakage-safe synthetic PPMI reproducibility benchmark:
 python scripts/reproduce_ppmi_benchmark.py --config configs/parkinsons_ppmi_study.yml --output-dir .test-tmp/ppmi_benchmark
+
+# 2. Leakage-safe UCI Parkinson's Stages A–E (requires local git-ignored UCI files in data/real_world/):
+python scripts/run_uci_parkinsons_study.py --stage all
 ```
 
 To create a safe-to-commit public Evidence Pack from the committed synthetic fixture, add `--evidence-dir evidence/ppmi_synthetic_fixture/<new-empty-directory>`. The runner rejects this option for controlled or patient-level data.
 
-See [debug/README.md](debug/README.md) for its scope, synthetic fixture, data
-governance requirements, and clean-environment validation procedure. The
-legacy multi-model and agent workflows below are exploratory only.
+See [docs/PARKINSONS_DATA_TRAINING_PLAN.md](docs/PARKINSONS_DATA_TRAINING_PLAN.md) for the frozen UCI study protocols and honest results, and [debug/README.md](debug/README.md) for the synthetic fixture, data governance requirements, and clean-environment validation procedure. **All other disease models, multi-agent simulations, UI/mobile prototypes, and hospital deployment templates below are frozen legacy/exploratory scaffolding outside active development.**
 
 ---
 

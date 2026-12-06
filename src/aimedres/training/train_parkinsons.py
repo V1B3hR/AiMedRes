@@ -569,7 +569,7 @@ class ParkinsonsTrainingPipeline:
 
         # Identify participant grouping identifier to guarantee leakage-safe cross-validation
         self.groups = None
-        for group_col in ["PATNO", "patno", "patient_id", "subject_id"]:
+        for group_col in ["PATNO", "patno", "patient_id", "subject_id", "subject#", "subject_key"]:
             if group_col in self.data.columns:
                 self.groups = self.data[group_col].values
                 logger.info(
@@ -585,6 +585,8 @@ class ParkinsonsTrainingPipeline:
             "id",
             "patient_id",
             "subject_id",
+            "subject#",
+            "subject_key",
             "PATNO",
             "patno",
             "EVENT_ID",
