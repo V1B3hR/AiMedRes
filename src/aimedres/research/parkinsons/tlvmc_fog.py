@@ -335,6 +335,50 @@ def _safe_pair_corr(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.clip(out, -1.0, 1.0)
 
 
+def compute_tlvmc_window_features(
+    acc_w: np.ndarray,
+    sampling_rate_hz: float,
+    locomotor_band_hz: Tuple[float, float] = (0.5, 3.0),
+    freeze_band_hz: Tuple[float, float] = (3.0, 8.0),
+    highfreq_band_hz: Tuple[float, float] = (8.0, 15.0),
+) -> np.ndarray:
+    """
+    Compute the 33 cohort-invariant time- and frequency-domain features from a batch
+    of harmonized (in g) 3-axis accelerometer windows `acc_w` of shape `(n_w, win, 3)`.
+    """
+    n_w, win, _ = acc_w.shape
+    freqs = np.fft.rfftfreq(win, d=1.0 / sampling_rate_hz)
+    loco_mask = (freqs >= locomotor_band_hz[0]) & (freqs <= locomotor_band_hz[1])
+    frz_mask = (freqs >= freeze_band_hz[0]) & (freqs <= freeze_band_hz[1])
+    hf_mask = (freqs >= highfreq_band_hz[0]) & (freqs <= highfreq_band_hz[1])
+
+    mag_w = np.linalg.norm(acc_w, axis=2, keepdims=True)  # (n_w, win, 1)
+    sig4 = np.concatenate([acc_w, mag_w], axis=2)  # (n_w, win, 4)
+
+    mean_f = sig4.mean(axis=1)
+    centered = sig4 - mean_f[:, None, :]
+    std_f = centered.std(axis=1)
+    rms_ac = np.sqrt(np.mean(centered ** 2, axis=1))
+    q75, q25 = np.percentile(sig4, [75.0, 25.0], axis=1)
+    iqr_f = q75 - q25
+
+    spec = np.abs(np.fft.rfft(centered, axis=1)) ** 2 / float(win)
+    loco_p = spec[:, loco_mask, :].mean(axis=1)
+    frz_p = spec[:, frz_mask, :].mean(axis=1)
+    frz_idx = frz_p / (loco_p + 1e-6)
+
+    base28 = np.stack([mean_f, std_f, rms_ac, iqr_f, loco_p, frz_p, frz_idx], axis=2).reshape(n_w, -1)
+
+    corr_v_ml = _safe_pair_corr(acc_w[:, :, 0], acc_w[:, :, 1])
+    corr_v_ap = _safe_pair_corr(acc_w[:, :, 0], acc_w[:, :, 2])
+    corr_ml_ap = _safe_pair_corr(acc_w[:, :, 1], acc_w[:, :, 2])
+    mag_hf_p = spec[:, hf_mask, 3].mean(axis=1)
+    mag_tot_p = spec[:, 1:, 3].mean(axis=1)
+
+    extra5 = np.column_stack([corr_v_ml, corr_v_ap, corr_ml_ap, mag_hf_p, mag_tot_p])
+    return np.hstack([base28, extra5]).astype(np.float64, copy=False)
+
+
 def extract_tlvmc_windows_for_recording(
     ref: TLVMCRecordingRef,
     config: TLVMCProtocolConfig,
@@ -406,31 +450,13 @@ def extract_tlvmc_windows_for_recording(
 
         offsets = win_starts[:, None] + np.arange(win)[None, :]
         acc_w = accel[offsets]  # (n_w, win, 3)
-        mag_w = np.linalg.norm(acc_w, axis=2, keepdims=True)  # (n_w, win, 1)
-        sig4 = np.concatenate([acc_w, mag_w], axis=2)  # (n_w, win, 4)
-
-        mean_f = sig4.mean(axis=1)
-        centered = sig4 - mean_f[:, None, :]
-        std_f = centered.std(axis=1)
-        rms_ac = np.sqrt(np.mean(centered ** 2, axis=1))
-        q75, q25 = np.percentile(sig4, [75.0, 25.0], axis=1)
-        iqr_f = q75 - q25
-
-        spec = np.abs(np.fft.rfft(centered, axis=1)) ** 2 / float(win)
-        loco_p = spec[:, loco_mask, :].mean(axis=1)
-        frz_p = spec[:, frz_mask, :].mean(axis=1)
-        frz_idx = frz_p / (loco_p + 1e-6)
-
-        base28 = np.stack([mean_f, std_f, rms_ac, iqr_f, loco_p, frz_p, frz_idx], axis=2).reshape(n_w, -1)
-
-        corr_v_ml = _safe_pair_corr(acc_w[:, :, 0], acc_w[:, :, 1])
-        corr_v_ap = _safe_pair_corr(acc_w[:, :, 0], acc_w[:, :, 2])
-        corr_ml_ap = _safe_pair_corr(acc_w[:, :, 1], acc_w[:, :, 2])
-        mag_hf_p = spec[:, hf_mask, 3].mean(axis=1)
-        mag_tot_p = spec[:, 1:, 3].mean(axis=1)
-
-        extra5 = np.column_stack([corr_v_ml, corr_v_ap, corr_ml_ap, mag_hf_p, mag_tot_p])
-        feats = np.hstack([base28, extra5])
+        feats = compute_tlvmc_window_features(
+            acc_w,
+            sampling_rate_hz=ref.sampling_rate_hz,
+            locomotor_band_hz=config.locomotor_band_hz,
+            freeze_band_hz=config.freeze_band_hz,
+            highfreq_band_hz=config.highfreq_band_hz,
+        )
 
         ev_w = events[offsets]  # (n_w, win, 3)
         sub_frac = ev_w.mean(axis=1)  # (n_w, 3)
