@@ -377,9 +377,16 @@ class PTBXLECGDataset:
 
 class ParkinsonsTelemonitoringDataset:
     """
-    Loader for the Oxford / UCI Parkinson's Telemonitoring Dataset.
-    Tsanas et al., 2010. Accurate telemonitoring of Parkinson's disease progression
-    by noninvasive speech tests. (5,875 recordings across 42 patients).
+    Legacy row-level loader for the Oxford / UCI Parkinson's Telemonitoring Dataset.
+    Tsanas et al., 2010. (5,875 recordings across 42 patients).
+
+    METHODOLOGICAL NOTICE (see docs/PARKINSONS_DATA_TRAINING_PLAN.md):
+    This loader computes `delta_motor_progression` at the same visit row and retains
+    `test_time` in `features`. It supports a contemporaneous milestone exercise only
+    and MUST NOT be used for future-progression forecasting claims.
+    For the leakage-safe, participant-level future-progression workflow (Stage B), use
+    `aimedres.research.parkinsons.uci_telemonitoring.run_telemonitoring_stage_b` or
+    `scripts/run_uci_parkinsons_study.py --stage stage_b`.
     """
 
     DEFAULT_RAW_FILE = RAW_DATA_DIR / "parkinsons_telemonitoring.csv"
