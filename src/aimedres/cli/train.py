@@ -242,8 +242,51 @@ def detect_git_commit(repo_root: Path) -> Optional[str]:
         return None
 
 
+def _parse_coherent_gpu_memory_mode(params: str) -> Optional[str]:
+    """Return the configured coherent-GPU memory mode from NVIDIA parameters."""
+    for line in params.splitlines():
+        match = re.match(r'^\s*CoherentGPUMemoryMode:\s*"?([^"\s]+)"?\s*$', line)
+        if match:
+            return match.group(1).lower()
+    return None
+
+
+def _detect_coherent_gpu_memory_mode() -> Optional[str]:
+    """Read the Linux NVIDIA driver setting when the driver exposes it.
+
+    A missing parameter file or value is intentionally reported as ``None``:
+    this does not establish that a node is unaffected by a driver upgrade.
+    """
+    if sys.platform != "linux":
+        return None
+
+    try:
+        return _parse_coherent_gpu_memory_mode(
+            Path("/proc/driver/nvidia/params").read_text(encoding="utf-8")
+        )
+    except OSError:
+        return None
+
+
+def _parse_nvidia_smi_gpu_rows(output: str) -> List[tuple[str, Optional[str]]]:
+    """Parse ``nvidia-smi --query-gpu=name,driver_version`` CSV output."""
+    rows = []
+    for line in output.splitlines():
+        values = [value.strip() for value in line.split(",")]
+        if values and values[0]:
+            rows.append((values[0], values[1] if len(values) > 1 and values[1] else None))
+    return rows
+
+
 def detect_gpu() -> Dict[str, Any]:
-    info = {"framework": None, "cuda_available": False, "device_count": 0, "devices": []}
+    info = {
+        "framework": None,
+        "cuda_available": False,
+        "device_count": 0,
+        "devices": [],
+        "driver_versions": [],
+        "coherent_gpu_memory_mode": _detect_coherent_gpu_memory_mode(),
+    }
     try:
         import torch  # noqa: F401
         import torch.cuda as cuda
@@ -256,22 +299,27 @@ def detect_gpu() -> Dict[str, Any]:
             for i in range(count):
                 info["devices"].append(cuda.get_device_name(i))
     except Exception:
-        try:
-            smi = subprocess.run(
-                ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.DEVNULL,
-                text=True,
-                check=True,
-            )
-            names = [l.strip() for l in smi.stdout.splitlines() if l.strip()]
-            if names:
-                info["framework"] = "system"
-                info["cuda_available"] = True
-                info["device_count"] = len(names)
-                info["devices"] = names
-        except Exception:
-            pass
+        pass
+
+    try:
+        smi = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,driver_version", "--format=csv,noheader"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            check=True,
+        )
+        gpu_rows = _parse_nvidia_smi_gpu_rows(smi.stdout)
+        info["driver_versions"] = sorted(
+            {driver for _, driver in gpu_rows if driver is not None}
+        )
+        if info["framework"] is None and gpu_rows:
+            info["framework"] = "system"
+            info["cuda_available"] = True
+            info["device_count"] = len(gpu_rows)
+            info["devices"] = [name for name, _ in gpu_rows]
+    except Exception:
+        pass
     return info
 
 
@@ -399,6 +447,7 @@ SKIP_DIR_NAMES = {
     "venv",
     "env",
     ".venv",
+    ".test-tmp",
     "build",
     "dist",
     ".mypy_cache",
@@ -856,6 +905,13 @@ def main(argv=None):
         logger.info(f"🧮 GPU(s): {gpu_info['devices']}")
     else:
         logger.info("🧮 GPU: Not detected (running on CPU)")
+    if gpu_info["driver_versions"]:
+        logger.info(f"🧮 NVIDIA driver version(s): {gpu_info['driver_versions']}")
+    if gpu_info["coherent_gpu_memory_mode"] is not None:
+        logger.info(
+            "🧮 Coherent GPU memory mode: "
+            f"{gpu_info['coherent_gpu_memory_mode']}"
+        )
 
     jobs: List[TrainingJob] = []
 

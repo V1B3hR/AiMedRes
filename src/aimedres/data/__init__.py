@@ -5,6 +5,7 @@ Provides zero-wait, leakage-safe dataset loaders for public clinical benchmarks 
 
 from .open_datasets import (
     OASISDataset,
+    ParkinsonsTelemonitoringDataset,
     PROACTALSDataset,
     PTBXLECGDataset,
     get_open_dataset,
@@ -13,6 +14,7 @@ from .open_datasets import (
 
 __all__ = [
     "OASISDataset",
+    "ParkinsonsTelemonitoringDataset",
     "PROACTALSDataset",
     "PTBXLECGDataset",
     "get_open_dataset",

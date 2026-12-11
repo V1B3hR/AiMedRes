@@ -1,0 +1,51 @@
+# Frozen Protocol Configuration: UCI 174 Parkinson's Diagnostic Voice Study (Stage C / E)
+#
+# Research and methodological learning use ONLY.
+# Separate diagnostic classification exercise — NOT progression prediction and NOT
+# external validation of the UCI 189 Telemonitoring progression model.
+version: 1
+
+study:
+  name: uci-parkinsons-diagnostic-stage-c
+  intended_use: >-
+    Research and methodological learning exercise only; separate participant-level
+    voice diagnostic classification, not progression prediction and not clinical validation.
+  research_question: >-
+    Can sustained-vowel acoustic features discriminate participants with Parkinson's
+    disease from healthy controls when all repeated recordings per subject are held
+    out together?
+
+dataset:
+  name: "Parkinsons / Oxford voice detection (UCI 174)"
+  local_path: data/real_world/parkinsons_diagnostic.csv
+  source_url: https://archive.ics.uci.edu/dataset/174/parkinsons
+  doi: "10.24432/C59C74"
+  license: "CC BY 4.0"
+  attribution: >-
+    Little MA, McSharry PE, Hunter EJ, Spielman J, Ramig LO (2009),
+    'Suitability of dysphonia measurements for telemonitoring of Parkinson's disease',
+    IEEE Transactions on Biomedical Engineering, 56(4):1015-1022.
+  expected_sha256: a36116c2deac07895b79ce97a2f99a1b3720ac4892995ff5c3b9ccb397ed2bc5
+
+protocol:
+  subject_key_regex: "(S\\d+)"
+  primary_cohort: table1_verified_31_excluding_S31
+  sensitivity_cohort: all_32_sxx_tokens_including_S31
+  discrepancy_note: >-
+    Little et al. (2009, PMC3051371) Table 1 documents 31 subjects (23 PD, 8 healthy).
+    The UCI CSV contains 32 distinct Sxx tokens (195 rows); S31 (6 rows, status=1) is
+    absent from Table 1. Primary analysis excludes S31 (31 subjects, 189 rows);
+    sensitivity analysis includes all 32 tokens (195 rows).
+
+validation:
+  n_folds: 4
+  random_state: 42
+  n_bootstraps: 2000
+  alpha: 0.05
+  inner_cv_folds: 3
+  regularization_c_grid: [0.001, 0.01, 0.05, 0.1, 0.5, 1.0, 5.0, 10.0]
+
+output:
+  directory: results/uci_parkinsons_diagnostic_stage_c
+  track_experiments: true
+  experiment_name: uci_parkinsons_diagnostic_stage_c

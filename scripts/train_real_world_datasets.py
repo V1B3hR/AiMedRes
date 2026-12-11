@@ -1,11 +1,12 @@
 """
-Real-World Clinical Dataset Training Runner for AiMedRes.
-Trains leakage-safe, participant-isolated models on genuine human clinical cohorts:
-1. OASIS-2 Longitudinal Dementia MRI Cohort (373 visits, 150 subjects)
-2. UCI Parkinson's Telemonitoring Study (5,875 records, 42 patients, motor UPDRS progression)
+Legacy Real-World Clinical Dataset Training Runner for AiMedRes.
 
-Computes out-of-fold predictions, 95% bootstrap confidence intervals, and Brier score calibration.
-Logs all runs to LocalExperimentTracker and saves verified model artifacts.
+METHODOLOGICAL NOTICE (see docs/PARKINSONS_DATA_TRAINING_PLAN.md):
+The Parkinson's Telemonitoring routine in this legacy script predicts a same-visit
+`delta_motor >= 3.0` milestone with `test_time` included as a predictor and uses
+row-level bootstrap resampling. It does NOT establish a future-progression task.
+For the maintained, leakage-safe UCI Parkinson's Stage A–E workflows, use:
+    python scripts/run_uci_parkinsons_study.py --stage all
 """
 
 from __future__ import annotations

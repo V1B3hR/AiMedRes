@@ -2,7 +2,7 @@
 # Core medical imaging libraries
 
 # Medical image formats and I/O
-nibabel>=5.0.0           # NIfTI, ANALYZE, and other neuroimaging formats
+nibabel>=5.4.2           # NIfTI, ANALYZE, and other neuroimaging formats
 pydicom>=2.4.0          # DICOM file format support
 pydicom-data>=1.1.0     # Sample DICOM data for testing
 simpleitk>=2.3.0        # ITK-based medical image processing
@@ -33,7 +33,7 @@ pynetdicom>=2.0.0       # DICOM networking protocol
 dicomweb-client>=0.59.0 # DICOMweb client for PACS integration
 
 # Image processing utilities
-scikit-image>=0.21.0    # General image processing
+scikit-image>=0.26.0    # General image processing
 opencv-python>=4.8.0    # Computer vision utilities
 pillow>=10.0.0          # Python Imaging Library
 
@@ -46,7 +46,7 @@ pydicom-data>=1.1.0    # DICOM anonymization tools
 cryptography>=41.0.0   # Additional encryption for medical data
 
 # Performance and parallel processing
-joblib>=1.3.0          # Parallel processing for large datasets
+joblib>=1.6.0          # Parallel processing for large datasets
 dask>=2023.9.0         # Distributed computing for imaging pipelines
 numba>=0.58.0          # JIT compilation for numerical computation
 
