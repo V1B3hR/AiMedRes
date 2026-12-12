@@ -236,6 +236,10 @@ python scripts/reproduce_ppmi_benchmark.py --config configs/parkinsons_ppmi_stud
 
 # 2. Leakage-safe UCI Parkinson's Stages A–E (requires local git-ignored UCI files in data/real_world/):
 python scripts/run_uci_parkinsons_study.py --stage all
+
+# 3. Large-cohort Kaggle TLVMC Freezing of Gait (requires local git-ignored files in data/real_world/tlvmc_fog/):
+python scripts/run_tlvmc_fog_study.py --mode check
+python scripts/run_tlvmc_fog_study.py --mode train
 ```
 
 To create a safe-to-commit public Evidence Pack from the committed synthetic fixture, add `--evidence-dir evidence/ppmi_synthetic_fixture/<new-empty-directory>`. The runner rejects this option for controlled or patient-level data.

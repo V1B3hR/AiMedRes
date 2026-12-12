@@ -1,0 +1,71 @@
+# Frozen Protocol Configuration: Kaggle TLVMC Parkinson's Freezing of Gait
+#
+# Research and methodological learning use ONLY — not clinical validation or SaMD.
+# Requires the user to personally accept the competition rules on Kaggle and place
+# the extracted archive locally in git-ignored `data/real_world/tlvmc_fog/`.
+version: 1
+
+study:
+  name: tlvmc-parkinsons-fog-scaleup
+  intended_use: >-
+    Research and methodological learning exercise only; large-cohort wearable
+    accelerometer freezing-of-gait detection (lab tDCS-FOG + home DeFOG),
+    not clinical validation or deployment.
+  research_question: >-
+    Do lower-back 3-axis accelerometer time- and frequency-domain features
+    generalize across unseen Parkinson's participants and across domains
+    (lab tDCS-FOG vs home DeFOG) when splitting strictly by Subject before
+    windowing and harmonizing units (g) and sampling rates (128 Hz / 100 Hz)?
+
+dataset:
+  name: "Parkinson's Freezing of Gait Prediction (Kaggle TLVMC)"
+  local_dir: data/real_world/tlvmc_fog
+  source_url: https://www.kaggle.com/competitions/tlvmc-parkinsons-freezing-gait-prediction
+  license_note: >-
+    Subject to Kaggle competition rules (allows individual research use;
+    prohibits redistribution to non-accepting third parties). Keep strictly local
+    and git-ignored under data/.
+  cohorts:
+    tdcsfog:
+      sampling_rate_hz: 128.0
+      acceleration_unit: m_per_s2
+      convert_to_g_divisor: 9.80665
+      require_valid_task_mask: false
+    defog:
+      sampling_rate_hz: 100.0
+      acceleration_unit: g
+      convert_to_g_divisor: 1.0
+      require_valid_task_mask: true
+
+protocol:
+  window_seconds: 4.0
+  step_seconds: 2.0
+  freeze_fraction_threshold: 0.5
+  locomotor_band_hz: [0.5, 3.0]
+  freeze_band_hz: [3.0, 8.0]
+  highfreq_band_hz: [8.0, 15.0]
+  event_columns:
+    - StartHesitation
+    - Turn
+    - Walking
+  split_before_windowing: true
+  run_cross_domain_transfer: true
+  max_files_per_cohort: null
+
+validation:
+  n_folds: 5
+  random_state: 42
+  n_bootstraps: 1000
+  alpha: 0.05
+  primary_metrics:
+    - any_fog_auprc
+    - subtype_mean_ap
+  secondary_metrics:
+    - any_fog_auroc
+    - any_fog_brier
+    - any_fog_f1_at_0_5
+
+output:
+  directory: results/tlvmc_parkinsons_fog
+  track_experiments: true
+  experiment_name: tlvmc_parkinsons_fog
