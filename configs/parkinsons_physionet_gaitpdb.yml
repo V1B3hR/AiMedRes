@@ -1,0 +1,49 @@
+# Frozen Protocol Configuration: PhysioNet Gait in Parkinson's Disease (gaitpdb v1.0.0)
+#
+# Research and methodological learning use ONLY — not clinical validation or SaMD.
+# Open-access dataset downloaded & SHA-256 verified into git-ignored
+# `data/real_world/physionet_gaitpdb/`.
+version: 1
+
+study:
+  name: physionet-gaitpdb-vgrf-study
+  intended_use: >-
+    Research and methodological learning exercise only; multi-cohort VGRF gait
+    analysis (PD vs Control, Leave-One-Study-Out across Ga/Ju/Si, and exploratory
+    UPDRSM motor severity regression), not clinical validation.
+  research_question: >-
+    Do vertical ground reaction force (VGRF) gait biomarkers and raw-signal
+    1D-ResNet representations generalize across unseen participants and across
+    three independent clinical studies (Ga, Ju, Si)?
+
+dataset:
+  name: "PhysioNet Gait in Parkinson's Disease (gaitpdb v1.0.0)"
+  local_dir: data/real_world/physionet_gaitpdb
+  source_url: https://physionet.org/content/gaitpdb/1.0.0/
+  attribution: >-
+    Goldberger AL et al. (2000), Circulation 101(23):e215-e220;
+    Yogev et al. (2005), Hausdorff et al. (2007), Frenkel-Toledo et al. (2005).
+
+protocol:
+  sampling_rate_hz: 100.0
+  window_seconds: 4.0
+  step_seconds: 2.0
+  locomotor_band_hz: [0.5, 3.0]
+  tremor_freeze_band_hz: [3.0, 8.0]
+  run_loso_across_studies: true
+  run_gpu_resnet1d: true
+  run_updrsm_regression: true
+
+validation:
+  n_folds: 5
+  random_state: 42
+  n_bootstraps: 1000
+  alpha: 0.05
+  dl_epochs: 15
+  dl_batch_size: 256
+  dl_learning_rate: 0.001
+
+output:
+  directory: results/physionet_gaitpdb
+  track_experiments: true
+  experiment_name: physionet_gaitpdb

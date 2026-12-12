@@ -5,6 +5,13 @@ Implements Phase 2.1 decoupled, typed, leakage-free reproducibility pipeline.
 
 from .config import ParkinsonsPipelineConfig
 from .manifest import compute_file_sha256, generate_experiment_manifest
+from .physionet_gaitpdb import (
+    GaitPDBProtocolConfig,
+    GaitPDBWalkRef,
+    discover_gaitpdb_recordings,
+    extract_gaitpdb_windows_for_walk,
+    run_gaitpdb_study,
+)
 from .pipeline import ParkinsonsResearchPipeline
 from .tlvmc_fog import (
     TLVMCProtocolConfig,
@@ -46,6 +53,8 @@ __all__ = [
     "DaphnetRecording",
     "DiagnosticProtocolConfig",
     "FoGResNet1D",
+    "GaitPDBProtocolConfig",
+    "GaitPDBWalkRef",
     "ParkinsonsPipelineConfig",
     "ParkinsonsResearchPipeline",
     "TLVMCDLConfig",
