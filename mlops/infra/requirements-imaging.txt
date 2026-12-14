@@ -39,7 +39,7 @@ pillow>=10.0.0          # Python Imaging Library
 
 # Medical data standards
 fhir.resources>=7.0.0   # FHIR R4+ support for medical data
-hl7apy>=1.3.4          # HL7 message processing
+hl7apy>=1.3.5          # HL7 message processing
 
 # Anonymization and privacy
 pydicom-data>=1.1.0    # DICOM anonymization tools
